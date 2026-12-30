@@ -13,6 +13,8 @@ var directional_light: DirectionalLight3D
 var world_environment: WorldEnvironment
 var rain_particles: GPUParticles3D
 var road_segments: Array[Node3D] = []
+var scenery_nodes: Array[Node3D] = []
+var sky_material: ProceduralSkyMaterial
 var traffic: Array[TrafficCar] = []
 var hazards: Array[Dictionary] = []
 var service_stops: Array[Node3D] = []
@@ -58,7 +60,7 @@ func _setup_environment() -> void:
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
     var sky := Sky.new()
-    var sky_material := ProceduralSkyMaterial.new()
+    sky_material = ProceduralSkyMaterial.new()
     sky_material.sky_top_color = Color("#32668e")
     sky_material.sky_horizon_color = Color("#a6c7d9")
     sky_material.ground_bottom_color = Color("#202a31")
@@ -125,16 +127,19 @@ func _build_road() -> void:
                 _add_box(segment, Vector3(0.22, 0.72, 0.22), Vector3(side * 8.4, 0.18, -float(z)), Color("#737e85"), "GuardrailPost")
 
 func _build_landscape() -> void:
-    for i in range(42):
-        var z := -90.0 - float(i) * 24.0
+    var origin_z := player.global_position.z if player != null else 0.0
+    for i in range(38):
+        var z := origin_z - 95.0 - float(i) * 31.0
         for side in [-1.0, 1.0]:
             var x := side * (14.0 + rng.randf_range(0.0, 10.0))
             _add_scenery_prop(x, z + rng.randf_range(-8.0, 8.0), i * 7 + int(side * 3))
 
 func _add_scenery_prop(x: float, z: float, seed: int) -> void:
     var prop := Node3D.new()
+    prop.name = "SceneryProp"
     prop.position = Vector3(x, 0, z)
     add_child(prop)
+    scenery_nodes.append(prop)
     if route_index == 1:
         _add_box(prop, Vector3(2.2, 7.0, 2.0), Vector3(0, 3.5, 0), Color("#b8784d"), "MesaRock")
         _add_box(prop, Vector3(3.2, 0.4, 2.8), Vector3(0, 7.0, 0), Color("#d59a65"), "MesaCap")
@@ -205,9 +210,10 @@ func _spawn_hazards() -> void:
         add_child(node)
         match kind:
             "oil":
-                var oil := _add_box(node, Vector3(2.6, 0.035, 2.2), Vector3(0, 0.02, 0), Color("#171a1e"), "OilSlick")
-                oil.material_override.roughness = 0.18
-                oil.material_override.metallic = 0.25
+                        var oil := _add_box(node, Vector3(2.6, 0.035, 2.2), Vector3(0, 0.02, 0), Color("#171a1e"), "OilSlick")
+                var oil_material := oil.material_override as StandardMaterial3D
+                oil_material.roughness = 0.18
+                oil_material.metallic = 0.25
             "tire":
                 var tire := MeshInstance3D.new()
                 var mesh := TorusMesh.new()
@@ -325,7 +331,7 @@ func _update_traffic(delta: float) -> void:
 func _update_rival(delta: float) -> void:
     if not is_instance_valid(rival):
         return
-    rival.update_ai(delta, player.global_position.z, player.global_position.x, traffic, rival, player.speed_mps)
+    rival.update_ai(delta, player.global_position.z, player.global_position.x, traffic, null, player.speed_mps)
     if abs(player.global_position.z - rival.global_position.z) < 4.2 and abs(player.global_position.x - rival.global_position.x) < 1.65:
         _crash("RIVAL CONTACT", 28.0)
         return
@@ -470,6 +476,11 @@ func _update_camera_and_world() -> void:
             for other in road_segments:
                 farthest = min(farthest, other.position.z)
             segment.position.z = farthest - 72.0
+    for prop in scenery_nodes:
+        if is_instance_valid(prop) and player_z < prop.global_position.z - 48.0:
+            prop.global_position.z = player_z - rng.randf_range(900.0, 1250.0)
+            var side := -1.0 if prop.global_position.x < 0.0 else 1.0
+            prop.global_position.x = side * rng.randf_range(14.0, 24.0)
     for child in get_children():
         if child is GPUParticles3D:
             child.global_position = player.global_position + Vector3(0, 7, -24)
@@ -484,6 +495,11 @@ func _update_lighting() -> void:
     directional_light.shadow_enabled = true
     if weather_index == 4:
         directional_light.light_energy = 0.12
+    if sky_material != null:
+        sky_material.sky_top_color = Color("#102039").lerp(Color("#4e9bd0"), daylight)
+        sky_material.sky_horizon_color = Color("#344456").lerp(Color("#b5d0dc"), daylight)
+        if weather_index == 2:
+            sky_material.sky_horizon_color = sky_material.sky_horizon_color.lerp(Color("#687987"), 0.68)
     if world_environment.environment != null:
         world_environment.environment.ambient_light_energy = 0.22 + daylight * 0.58
         world_environment.environment.fog_density = 0.006 if weather_index == 2 else 0.003 if weather_index == 1 else 0.0018
@@ -496,6 +512,12 @@ func _apply_weather() -> void:
         return
     var grip := 0.72 if weather_index == 2 else 0.9 if weather_index == 1 else 1.0
     player.set_surface_grip(grip)
+    for segment in road_segments:
+        for child in segment.get_children():
+            if child.name == "Asphalt":
+                var road_material := (child as MeshInstance3D).material_override as StandardMaterial3D
+                road_material.roughness = 0.22 if weather_index == 2 else 0.78
+                road_material.albedo_color = Color("#252c32") if weather_index == 2 else Color("#34383d")
     _update_lighting()
     set_notice(weather_name())
 
@@ -583,9 +605,10 @@ func toggle_day_cycle() -> void:
 
 func cycle_route() -> void:
     route_index = (route_index + 1) % ROUTE_NAMES.size()
-    for child in get_children():
-        if child.name.begins_with("Scenery"):
-            child.queue_free()
+    for prop in scenery_nodes:
+        if is_instance_valid(prop):
+            prop.queue_free()
+    scenery_nodes.clear()
     _build_landscape()
     set_notice(route_name() + " ROUTE")
 
