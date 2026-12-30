@@ -215,7 +215,7 @@ func update_hud() -> void:
     damage_label.text = "DAMAGE %02d%%" % roundi(car.damage)
     var gap: float = float(game.rival_gap())
     rival_label.text = "RIVAL %03d M %s" % [roundi(abs(gap)), "AHEAD" if gap > 0 else "BEHIND"]
-    status_label.text = "STAGE %d / 3     TIME %05.1f     %s     %s" % [min(3, int(game.distance / 8000.0) + 1), game.race_time, game.weather_name(), game.route_name()]
+    status_label.text = "STAGE %d / 3     TIME %05.1f     %s     %s" % [min(3, int(game.distance() / 8000.0) + 1), game.race_time, game.weather_name(), game.route_name()]
     if game.notice_timer > 0.0:
         warning_label.text = game.notice
     else:
