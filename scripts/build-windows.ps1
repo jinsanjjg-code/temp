@@ -2,8 +2,8 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $work = Join-Path $env:RUNNER_TEMP 'godot-4.8'
-$engineExe = Join-Path $work 'Godot_v4.8-stable_win64_console.exe'
-$engineZip = Join-Path $work 'Godot_v4.8-stable_win64_console.exe.zip'
+$engineExe = Join-Path $work 'Godot_v4.8-stable_win64.exe'
+$engineZip = Join-Path $work 'Godot_v4.8-stable_win64.exe.zip'
 $templateZip = Join-Path $work 'Godot_v4.8-stable_export_templates.tpz'
 $templateRoot = Join-Path $env:APPDATA 'Godot/export_templates/4.8.stable'
 $releaseTemplate = Join-Path $templateRoot 'windows_release_x86_64.exe'
@@ -15,18 +15,18 @@ New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
 
 if (-not (Test-Path -LiteralPath $engineExe)) {
     Write-Host 'Downloading Godot 4.8 stable Windows console editor...'
-    Invoke-WebRequest -Uri 'https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64_console.exe.zip' -OutFile $engineZip
+    Invoke-WebRequest -Uri 'https://downloads.godotengine.org/?flavor=stable&platform=windows.64&slug=win64.exe.zip&version=4.8' -OutFile $engineZip
     Expand-Archive -LiteralPath $engineZip -DestinationPath $work -Force
 }
 if (-not (Test-Path -LiteralPath $engineExe)) {
-    $found = Get-ChildItem -LiteralPath $work -Filter '*console.exe' -File | Select-Object -First 1
-    if (-not $found) { throw "Godot 4.8 console editor was not found in $work" }
+    $found = Get-ChildItem -LiteralPath $work -Filter 'Godot_v4.8-stable*win64*.exe' -File | Select-Object -First 1
+    if (-not $found) { throw "Godot 4.8 Windows x86_64 editor was not found in $work" }
     Copy-Item -LiteralPath $found.FullName -Destination $engineExe -Force
 }
 
 if (-not (Test-Path -LiteralPath $releaseTemplate)) {
     Write-Host 'Downloading Godot 4.8 stable export templates...'
-    Invoke-WebRequest -Uri 'https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz' -OutFile $templateZip
+    Invoke-WebRequest -Uri 'https://downloads.godotengine.org/?flavor=stable&platform=templates&slug=export_templates.tpz&version=4.8' -OutFile $templateZip
     $templateExtract = Join-Path $work 'export-templates'
     if (Test-Path -LiteralPath $templateExtract) { Remove-Item -LiteralPath $templateExtract -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $templateExtract | Out-Null
