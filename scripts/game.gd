@@ -210,7 +210,7 @@ func _spawn_hazards() -> void:
         add_child(node)
         match kind:
             "oil":
-                        var oil := _add_box(node, Vector3(2.6, 0.035, 2.2), Vector3(0, 0.02, 0), Color("#171a1e"), "OilSlick")
+                var oil := _add_box(node, Vector3(2.6, 0.035, 2.2), Vector3(0, 0.02, 0), Color("#171a1e"), "OilSlick")
                 var oil_material := oil.material_override as StandardMaterial3D
                 oil_material.roughness = 0.18
                 oil_material.metallic = 0.25
