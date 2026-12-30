@@ -204,8 +204,8 @@ func _build_center_warning() -> void:
 func update_hud() -> void:
     if game == null or not is_instance_valid(game.player):
         return
-    var car = game.player
-    var mph := car.get_speed_mph()
+    var car: PlayerCar = game.player
+    var mph: int = car.get_speed_mph()
     gauges["SPEED"].text = "%03d" % mph
     gauges["TACHOMETER"].text = "%.1f" % (car.engine_rpm / 1000.0)
     gauges["FUEL"].text = "%.1f" % car.fuel
@@ -213,7 +213,7 @@ func update_hud() -> void:
     gear_label.text = "GEAR %d / %s" % [car.gear, "AUTO" if car.automatic else "MANUAL"]
     fuel_label.text = "FUEL %.1f L" % car.fuel
     damage_label.text = "DAMAGE %02d%%" % roundi(car.damage)
-    var gap := game.rival_gap()
+    var gap: float = float(game.rival_gap())
     rival_label.text = "RIVAL %03d M %s" % [roundi(abs(gap)), "AHEAD" if gap > 0 else "BEHIND"]
     status_label.text = "STAGE %d / 3     TIME %05.1f     %s     %s" % [min(3, int(game.distance / 8000.0) + 1), game.race_time, game.weather_name(), game.route_name()]
     if game.notice_timer > 0.0:
@@ -221,7 +221,7 @@ func update_hud() -> void:
     else:
         warning_label.text = "SERVICE BAY: HOLD E WHILE STOPPED" if game.near_service_bay() else ""
     warning_label.visible = not warning_label.text.is_empty()
-    var mirror_camera_position := car.global_position + Vector3(0, 1.55, 0.35)
+    var mirror_camera_position: Vector3 = car.global_position + Vector3(0, 1.55, 0.35)
     mirror_camera.global_position = mirror_camera_position
     mirror_camera.global_rotation = car.global_rotation + Vector3(0, PI, 0)
     if car.chase_view:
