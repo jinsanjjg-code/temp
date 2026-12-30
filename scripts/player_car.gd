@@ -148,36 +148,36 @@ func set_chase_view(enabled: bool) -> void:
 
 func _physics_process(delta: float) -> void:
     _read_input()
-    var surface := grip_multiplier * (0.55 if abs(global_position.x) > 5.7 else 1.0)
-    var speed_ratio := clamp(speed_mps / 65.0, 0.0, 1.0)
-    var wheel_rpm := speed_mps / 0.335 * [0.0, 3.25, 2.18, 1.52, 1.16, 0.88][gear] * 3.78 * 60.0 / TAU
-    var clutch_rpm := 900.0 + throttle_input * 3200.0 * clamp(1.0 - speed_mps / 7.0, 0.0, 1.0)
+    var surface: float = grip_multiplier * (0.55 if absf(global_position.x) > 5.7 else 1.0)
+    var speed_ratio: float = clampf(speed_mps / 65.0, 0.0, 1.0)
+    var ratios: Array[float] = [0.0, 3.25, 2.18, 1.52, 1.16, 0.88]
+    var wheel_rpm: float = speed_mps / 0.335 * ratios[gear] * 3.78 * 60.0 / TAU
+    var clutch_rpm: float = 900.0 + throttle_input * 3200.0 * clampf(1.0 - speed_mps / 7.0, 0.0, 1.0)
     engine_rpm = clamp(max(900.0, max(wheel_rpm, clutch_rpm)), 900.0, 7600.0)
     if automatic:
         if gear < 5 and engine_rpm > 6650.0:
             shift_gear(gear + 1)
         elif gear > 1 and engine_rpm < 2350.0 and speed_mps > 7.0:
             shift_gear(gear - 1)
-    var torque := clamp(248.0 - 0.0000052 * pow(engine_rpm - 3900.0, 2.0), 105.0, 250.0)
+    var torque: float = clampf(248.0 - 0.0000052 * pow(engine_rpm - 3900.0, 2.0), 105.0, 250.0)
     torque *= 1.0 - damage * 0.0042
-    var ratios := [0.0, 3.25, 2.18, 1.52, 1.16, 0.88]
-    var drive_force := torque * throttle_input * ratios[gear] * 3.78 * 0.88 / 0.335
+    var drive_force: float = torque * throttle_input * ratios[gear] * 3.78 * 0.88 / 0.335
     if speed_mps > 1.0 and throttle_input < 0.02:
         drive_force -= 42.0
-    var drag := 0.72 * speed_mps * speed_mps
-    var rolling := 1450.0 * 9.80665 * 0.014 if speed_mps > 0.12 else 0.0
+    var drag: float = 0.72 * speed_mps * speed_mps
+    var rolling: float = 1450.0 * 9.80665 * 0.014 if speed_mps > 0.12 else 0.0
     if abs(global_position.x) > 5.7:
         rolling += 620.0 + 90.0 * speed_mps
-    var brake_force := brake_input * 18500.0
+    var brake_force: float = brake_input * 18500.0
     if handbrake:
         brake_force = max(brake_force, 14500.0)
-    var acceleration := (drive_force - brake_force - drag - rolling) / MASS
+    var acceleration: float = (drive_force - brake_force - drag - rolling) / MASS
     speed_mps = clamp(speed_mps + acceleration * delta, 0.0, MAX_SPEED * (1.0 - damage * 0.0018))
 
-    var steer_limit := 0.52 / (1.0 + speed_mps * 0.016)
+    var steer_limit: float = 0.52 / (1.0 + speed_mps * 0.016)
     steering_angle = steer_input * steer_limit * (1.0 - damage * 0.002)
-    var desired_lateral := steering_angle * speed_mps * 1.45
-    var cornering := 7.5 * surface * (0.58 if handbrake else 1.0)
+    var desired_lateral: float = steering_angle * speed_mps * 1.45
+    var cornering: float = 7.5 * surface * (0.58 if handbrake else 1.0)
     lateral_speed = move_toward(lateral_speed, desired_lateral, cornering * delta)
     lateral_speed *= exp(-0.22 * delta if handbrake else -0.12 * delta)
     lateral_speed = clamp(lateral_speed, -17.0, 17.0)
@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
     heading = lerp_angle(heading, -steer_input * min(0.28, speed_ratio * 0.25), delta * 2.7)
     rotation.y = lerp_angle(rotation.y, heading, delta * 4.0)
-    steering_wheel.rotation.z = -steering_input * 0.55
+    steering_wheel.rotation.z = -steer_input * 0.55
     for tire in wheel_nodes:
         tire.rotate_x(speed_mps * delta / 0.36)
     fuel = max(0.0, fuel - delta * (0.008 + throttle_input * (0.040 + speed_mps * 0.0012)))
