@@ -115,30 +115,44 @@ func _build_car_model() -> void:
     _add_box(self, "DashTop", Vector3(1.74, 0.08, 0.46), Vector3(0, 1.06, 0.29), Color("#30363d"))
     var wheel := MeshInstance3D.new()
     var torus := TorusMesh.new()
-    torus.inner_radius = 0.035
-    torus.outer_radius = 0.29
+    torus.inner_radius = 0.215
+    torus.outer_radius = 0.255
     wheel.mesh = torus
     wheel.material_override = _material(dark)
-    wheel.position = Vector3(0.27, 1.08, 0.10)
+    wheel.position = Vector3(0.0, 1.06, 0.18)
     wheel.rotation_degrees.x = 90
     add_child(wheel)
     steering_wheel = wheel
+    var wheel_hub := MeshInstance3D.new()
+    var hub_mesh := CylinderMesh.new()
+    hub_mesh.top_radius = 0.055
+    hub_mesh.bottom_radius = 0.055
+    hub_mesh.height = 0.07
+    wheel_hub.mesh = hub_mesh
+    wheel_hub.material_override = _material(Color("#858d91"), 0.65, 0.28)
+    wheel_hub.position = wheel.position
+    wheel_hub.rotation_degrees.x = 90
+    add_child(wheel_hub)
+    for spoke_angle in [0.0, 120.0, 240.0]:
+        var spoke := _add_box(self, "SteeringWheelSpoke", Vector3(0.035, 0.21, 0.035), Vector3(0.0, 1.06, 0.18), dark)
+        spoke.position = wheel.position + Vector3(0.0, 0.11, 0.0)
+        spoke.rotation_degrees.z = spoke_angle
     for side in [-1.0, 1.0]:
         _add_box(self, "A_Pillar", Vector3(0.09, 0.95, 0.10), Vector3(side * 0.94, 1.82, 0.78), dark)
 
 func _build_cameras() -> void:
     cockpit_camera = Camera3D.new()
     cockpit_camera.name = "CockpitCamera"
-    cockpit_camera.position = Vector3(0, 1.50, 1.00)
-    cockpit_camera.rotation_degrees = Vector3(3.0, 0.0, 0.0)
-    cockpit_camera.fov = 68.0
+    cockpit_camera.position = Vector3(0.0, 1.46, 1.22)
+    cockpit_camera.rotation_degrees = Vector3(-7.0, 0.0, 0.0)
+    cockpit_camera.fov = 76.0
     cockpit_camera.near = 0.08
     add_child(cockpit_camera)
     chase_camera = Camera3D.new()
     chase_camera.name = "ChaseCamera"
-    chase_camera.position = Vector3(0, 3.15, 7.6)
-    chase_camera.rotation_degrees = Vector3(17.0, 0.0, 0.0)
-    chase_camera.fov = 65.0
+    chase_camera.position = Vector3(0.0, 3.8, 8.8)
+    chase_camera.rotation_degrees = Vector3(-22.0, 0.0, 0.0)
+    chase_camera.fov = 62.0
     add_child(chase_camera)
 
 func set_chase_view(enabled: bool) -> void:
