@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
 
 if (-not (Test-Path -LiteralPath $engineExe)) {
     Write-Host 'Downloading Godot 4.8 stable Windows console editor...'
-    Invoke-WebRequest -Uri 'https://downloads.godotengine.org/?flavor=stable&platform=windows.64&slug=win64.exe.zip&version=4.8' -OutFile $engineZip
+    Invoke-WebRequest -Uri 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip' -OutFile $engineZip
     Expand-Archive -LiteralPath $engineZip -DestinationPath $work -Force
 }
 if (-not (Test-Path -LiteralPath $engineExe)) {
@@ -26,7 +26,7 @@ if (-not (Test-Path -LiteralPath $engineExe)) {
 
 if (-not (Test-Path -LiteralPath $releaseTemplate)) {
     Write-Host 'Downloading Godot 4.8 stable export templates...'
-    Invoke-WebRequest -Uri 'https://downloads.godotengine.org/?flavor=stable&platform=templates&slug=export_templates.tpz&version=4.8' -OutFile $templateZip
+    Invoke-WebRequest -Uri 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz' -OutFile $templateZip
     $templateExtract = Join-Path $work 'export-templates'
     if (Test-Path -LiteralPath $templateExtract) { Remove-Item -LiteralPath $templateExtract -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $templateExtract | Out-Null
