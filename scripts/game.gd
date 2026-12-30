@@ -131,7 +131,7 @@ func _build_landscape() -> void:
     for i in range(38):
         var z := origin_z - 95.0 - float(i) * 31.0
         for side in [-1.0, 1.0]:
-            var x := side * (14.0 + rng.randf_range(0.0, 10.0))
+            var x: float = float(side) * (14.0 + rng.randf_range(0.0, 10.0))
             _add_scenery_prop(x, z + rng.randf_range(-8.0, 8.0), i * 7 + int(side * 3))
 
 func _add_scenery_prop(x: float, z: float, seed: int) -> void:
@@ -186,7 +186,7 @@ func _spawn_traffic() -> void:
         _create_traffic(-250.0 - float(i) * 138.0)
 
 func _create_traffic(z: float) -> void:
-    var car := TrafficCarScript.new()
+    var car: TrafficCar = TrafficCarScript.new()
     car.role = "traffic"
     car.paint = [Color("#b72e2d"), Color("#2d5c91"), Color("#e2d9c5"), Color("#34744c"), Color("#aaa9a4")][rng.randi_range(0, 4)]
     car.lane = 2.65 if rng.randf() > 0.5 else -2.65
@@ -318,7 +318,7 @@ func _update_traffic(delta: float) -> void:
         if not is_instance_valid(car):
             continue
         car.update_ai(delta, player.global_position.z, player.global_position.x, traffic, rival, player.speed_mps)
-        var dz := abs(player.global_position.z - car.global_position.z)
+        var dz: float = absf(player.global_position.z - car.global_position.z)
         if dz < 3.8 and abs(player.global_position.x - car.global_position.x) < 1.65:
             _crash("TRAFFIC COLLISION", 24.0)
             return
@@ -424,7 +424,7 @@ func _update_service(delta: float) -> void:
 func near_service_bay() -> bool:
     if player == null:
         return false
-    var relative := abs((-player.global_position.z) - service_distance)
+    var relative: float = absf((-player.global_position.z) - service_distance)
     return relative < 32.0 and player.global_position.x > 5.8 and player.global_position.x < 9.2 and player.speed_mps < 2.8
 
 func _try_service() -> void:
@@ -489,7 +489,7 @@ func _update_lighting() -> void:
     if directional_light == null:
         return
     var solar := sin(world_clock * TAU - PI * 0.5)
-    var daylight := clamp(solar * 0.72 + 0.32, 0.04, 1.0)
+    var daylight: float = clampf(solar * 0.72 + 0.32, 0.04, 1.0)
     directional_light.light_energy = 0.12 + daylight * 1.6
     directional_light.rotation_degrees = Vector3(-20.0 - solar * 52.0, world_clock * 360.0 - 80.0, 0)
     directional_light.shadow_enabled = true
