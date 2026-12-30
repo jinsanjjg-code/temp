@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $work = Join-Path $env:RUNNER_TEMP 'godot-4.8'
 $env:APPDATA = Join-Path $env:RUNNER_TEMP 'godot-appdata'
-$engineExe = Join-Path $work 'Godot_v4.8-stable_win64.exe'
+$engineExe = Join-Path $work 'Godot_v4.8-stable_win64_console.exe'
 $engineZip = Join-Path $work 'Godot_v4.8-stable_win64.exe.zip'
 $templateZip = Join-Path $work 'Godot_v4.8-stable_export_templates.tpz'
 $templateRoot = Join-Path $env:APPDATA 'Godot/export_templates/4.8.stable'
@@ -20,7 +20,9 @@ if (-not (Test-Path -LiteralPath $engineExe)) {
     Expand-Archive -LiteralPath $engineZip -DestinationPath $work -Force
 }
 if (-not (Test-Path -LiteralPath $engineExe)) {
-    $found = Get-ChildItem -LiteralPath $work -Filter 'Godot_v4.8-stable*win64*.exe' -File | Select-Object -First 1
+    $found = Get-ChildItem -LiteralPath $work -Filter 'Godot_v4.8-stable*win64*.exe' -File |
+        Sort-Object @{ Expression = { if ($_.Name -match 'console') { 0 } else { 1 } } } |
+        Select-Object -First 1
     if (-not $found) { throw "Godot 4.8 Windows x86_64 editor was not found in $work" }
     Copy-Item -LiteralPath $found.FullName -Destination $engineExe -Force
 }
@@ -48,10 +50,12 @@ if (-not (Test-Path -LiteralPath $releaseTemplate)) {
     throw "Windows x86_64 export template is missing: $releaseTemplate"
 }
 
-Write-Host 'Checking Godot editor version...'
+Write-Host ("Starting Godot editor binary: {0}" -f $engineExe)
 $versionOutput = & $engineExe --headless --version 2>&1
-if ($LASTEXITCODE -ne 0) { throw 'Could not start Godot editor.' }
-$versionOutput | Write-Host
+$versionExitCode = $LASTEXITCODE
+$versionOutput | ForEach-Object { Write-Host $_ }
+Write-Host ("Godot version command exit code: {0}" -f $versionExitCode)
+if ($versionExitCode -ne 0) { throw "Could not start Godot editor (exit code $versionExitCode)." }
 if (($versionOutput -join ' ') -notmatch '4\.8\.stable') {
     throw "Expected Godot 4.8 stable, received: $versionOutput"
 }
