@@ -196,7 +196,7 @@ func _physics_process(delta: float) -> void:
 func _read_input() -> void:
     throttle_input = 1.0 if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) else 0.0
     brake_input = 1.0 if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S) else 0.0
-    steer_input = float(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A))
+    steer_input = float(Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_LEFT))
     handbrake = Input.is_key_pressed(KEY_SPACE)
 
 func shift_gear(target: int) -> void:
@@ -205,6 +205,14 @@ func shift_gear(target: int) -> void:
 
 func apply_damage(amount: float) -> void:
     damage = clamp(damage + amount, 0.0, 100.0)
+    if damage >= 18.0 and model_root.get_node_or_null("DamageScuff") == null:
+        _add_box(model_root, "DamageScuff", Vector3(0.42, 0.045, 0.34), Vector3(0.58, 0.91, -1.48), Color("#514b46"))
+    if damage >= 42.0 and model_root.get_node_or_null("BentBumper") == null:
+        _add_box(model_root, "BentBumper", Vector3(0.72, 0.08, 0.10), Vector3(-0.48, 0.48, -2.25), Color("#56595b"))
+    if damage >= 68.0:
+        var lamp := model_root.get_node_or_null("Headlight") as MeshInstance3D
+        if lamp != null:
+            lamp.visible = false
 
 func repair(amount: float) -> void:
     damage = max(0.0, damage - amount)
