@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $work = Join-Path $env:RUNNER_TEMP 'godot-4.8'
+$env:APPDATA = Join-Path $env:RUNNER_TEMP 'godot-appdata'
 $engineExe = Join-Path $work 'Godot_v4.8-stable_win64.exe'
 $engineZip = Join-Path $work 'Godot_v4.8-stable_win64.exe.zip'
 $templateZip = Join-Path $work 'Godot_v4.8-stable_export_templates.tpz'
