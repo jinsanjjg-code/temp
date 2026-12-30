@@ -92,8 +92,8 @@ func update_ai(delta: float, player_z: float, player_x: float, traffic: Array[Tr
         lane_timer = 2.8
     lane = move_toward(lane, target_lane, delta * 1.25)
     if role == "rival":
-        var gap_to_player := player_z - global_position.z
-        var desired := 45.0 + clamp(-gap_to_player * 0.035, -4.0, 9.0)
+        var gap_to_player: float = player_z - global_position.z
+        var desired: float = 45.0 + clampf(-gap_to_player * 0.035, -4.0, 9.0)
         if blocker != null and not _lane_is_clear(target_lane, traffic, player_z, player_x, rival):
             desired -= 5.0
         speed = move_toward(speed, clamp(desired, 34.0, 57.0), delta * 4.0)
