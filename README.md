@@ -39,7 +39,7 @@ A fresh Godot-based rebuild of an original late-1980s-inspired highway racing ga
 - F2: cycle weather
 - F3: pause / resume day-night cycle
 - Hold E: refuel and repair while stopped in the service bay
-- F12 or top-menu SCREENSHOT: save PNG to user://screenshots
+- F12 or top-menu SCREENSHOT: exported game saves PNG files directly beside HighwayDuel.exe; when running inside the Godot editor, captures go to user://screenshots
 - Enter: start race
 - R: restart race
 - Escape: return to title / quit
