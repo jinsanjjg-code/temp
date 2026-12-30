@@ -178,7 +178,7 @@ func _spawn_rival() -> void:
     rival.speed = 44.0
     rival.lane = -2.65
     rival.target_lane = -2.65
-    rival.global_position = Vector3(-2.65, 0.0, -155.0)
+    rival.position = Vector3(-2.65, 0.0, -155.0)
     add_child(rival)
 
 func _spawn_traffic() -> void:
@@ -194,7 +194,7 @@ func _create_traffic(z: float) -> void:
     car.speed = rng.randf_range(21.0, 34.0)
     if rng.randf() < 0.22:
         car.speed = -rng.randf_range(23.0, 37.0)
-    car.global_position = Vector3(car.lane, 0.0, z)
+    car.position = Vector3(car.lane, 0.0, z)
     add_child(car)
     traffic.append(car)
 
@@ -350,7 +350,7 @@ func _update_police(delta: float) -> void:
         police.lane = -2.65
         police.target_lane = -2.65
         police.speed = player.speed_mps + 5.0
-        police.global_position = Vector3(-2.65, 0.0, player.global_position.z + 145.0)
+        police.position = Vector3(-2.65, 0.0, player.global_position.z + 145.0)
         add_child(police)
         set_notice("POLICE PURSUIT - SLOW DOWN")
     if police != null and is_instance_valid(police):
