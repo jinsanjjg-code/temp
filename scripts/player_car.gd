@@ -111,15 +111,15 @@ func _build_car_model() -> void:
             hub.rotation_degrees.z = 90
             model_root.add_child(hub)
     bonnet = _add_box(self, "CockpitBonnet", Vector3(1.64, 0.13, 1.25), Vector3(0, 0.66, -2.2), red)
-    _add_box(self, "CockpitDash", Vector3(1.78, 0.22, 0.42), Vector3(0, 0.93, 0.33), dark)
-    _add_box(self, "DashTop", Vector3(1.74, 0.08, 0.46), Vector3(0, 1.08, 0.30), Color("#30363d"))
+    _add_box(self, "CockpitDash", Vector3(1.78, 0.22, 0.42), Vector3(0, 0.91, 0.32), dark)
+    _add_box(self, "DashTop", Vector3(1.74, 0.08, 0.46), Vector3(0, 1.06, 0.29), Color("#30363d"))
     var wheel := MeshInstance3D.new()
     var torus := TorusMesh.new()
-    torus.inner_radius = 0.045
-    torus.outer_radius = 0.36
+    torus.inner_radius = 0.035
+    torus.outer_radius = 0.29
     wheel.mesh = torus
     wheel.material_override = _material(dark)
-    wheel.position = Vector3(0.32, 1.17, 0.05)
+    wheel.position = Vector3(0.27, 1.08, 0.10)
     wheel.rotation_degrees.x = 90
     add_child(wheel)
     steering_wheel = wheel
@@ -129,15 +129,16 @@ func _build_car_model() -> void:
 func _build_cameras() -> void:
     cockpit_camera = Camera3D.new()
     cockpit_camera.name = "CockpitCamera"
-    cockpit_camera.position = Vector3(0, 1.53, 0.48)
-    cockpit_camera.rotation_degrees.x = -1.0
+    cockpit_camera.position = Vector3(0, 1.50, 1.00)
+    cockpit_camera.rotation_degrees = Vector3(3.0, 0.0, 0.0)
+    cockpit_camera.fov = 68.0
     cockpit_camera.near = 0.08
     add_child(cockpit_camera)
     chase_camera = Camera3D.new()
     chase_camera.name = "ChaseCamera"
-    chase_camera.position = Vector3(0, 3.4, 8.8)
-    chase_camera.rotation_degrees.x = -10.0
-    chase_camera.fov = 72
+    chase_camera.position = Vector3(0, 3.15, 7.6)
+    chase_camera.rotation_degrees = Vector3(17.0, 0.0, 0.0)
+    chase_camera.fov = 65.0
     add_child(chase_camera)
 
 func set_chase_view(enabled: bool) -> void:
