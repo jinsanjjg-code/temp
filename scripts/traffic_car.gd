@@ -61,7 +61,7 @@ func _build_vehicle() -> void:
         _box(body_root, Vector3(0.34, 0.12, 0.25), Vector3(-0.22, 1.76, 0), Color("#e02024"), "RedSiren")
         _box(body_root, Vector3(0.34, 0.12, 0.25), Vector3(0.22, 1.76, 0), Color("#2468ed"), "BlueSiren")
 
-func update_ai(delta: float, player_z: float, player_x: float, traffic: Array, rival: Node3D = null) -> void:
+func update_ai(delta: float, player_z: float, player_x: float, traffic: Array, rival: Node3D = null, player_speed: float = 0.0) -> void:
     lane_timer = max(0.0, lane_timer - delta)
     brake_lights = false
     var blocker: Node3D = null
@@ -99,7 +99,7 @@ func update_ai(delta: float, player_z: float, player_x: float, traffic: Array, r
         speed = move_toward(speed, clamp(desired, 34.0, 57.0), delta * 4.0)
     elif role == "police":
         var player_speed := 45.0
-        speed = move_toward(speed, player_speed, delta * 2.2)
+        speed = move_toward(speed, player_speed + 8.0, delta * 2.2)
         if abs(player_z - global_position.z) < 90.0:
             target_lane = clamp(player_x, -3.1, 3.1)
     global_position.x = lane
@@ -120,7 +120,7 @@ func _lane_is_clear(candidate: float, traffic: Array, player_z: float, player_x:
             continue
         if abs(other.global_position.z - global_position.z) < 48.0 and abs(other.lane - candidate) < 1.3:
             return false
-    if rival != null and is_instance_valid(rival):
+    if rival != null and rival != self and is_instance_valid(rival):
         if abs(rival.global_position.z - global_position.z) < 48.0 and abs(rival.global_position.x - candidate) < 1.3:
             return false
     return true
