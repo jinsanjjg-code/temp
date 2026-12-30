@@ -1,0 +1,47 @@
+name: Godot Windows x64
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    name: Highway Duel 89 - Godot 4.8 Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: 4.8-stable
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - name: Checkout Godot project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot editor and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            \${{ runner.temp }}\godot-4.8
+            \${{ env.APPDATA }}\Godot\export_templates\4.8.stable
+          key: godot-4.8-stable-windows-x64-\${{ hashFiles('project.godot', 'export_presets.cfg') }}
+          restore-keys: |
+            godot-4.8-stable-windows-x64-
+
+      - name: Build Windows x64 single EXE
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+
+      - name: Upload Windows x64 game
+        uses: actions/upload-artifact@v4
+        with:
+          name: HighwayDuel-Godot-Windows-x64
+          path: build/HighwayDuel.exe
+          if-no-files-found: error
+          retention-days: 14
