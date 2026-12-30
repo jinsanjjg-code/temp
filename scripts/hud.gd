@@ -13,6 +13,7 @@ var warning_label: Label
 var mirror_view: SubViewport
 var mirror_camera: Camera3D
 var mirror_image: TextureRect
+var mirror_frame: PanelContainer
 var toolbar_buttons: Array[Button] = []
 var gauges: Dictionary = {}
 
@@ -108,20 +109,21 @@ func _build_mirror() -> void:
     mirror_view.add_child(mirror_camera)
     mirror_camera.current = true
 
-    var frame := PanelContainer.new()
-    frame.position = Vector2(-390, 68)
-    frame.anchor_left = 1.0
-    frame.anchor_right = 1.0
-    frame.offset_left = -390
-    frame.offset_right = -14
-    frame.offset_top = 68
-    frame.offset_bottom = 220
-    frame.add_theme_stylebox_override("panel", _panel_style(Color("#090d12"), 1.0))
-    root.add_child(frame)
+    mirror_frame = PanelContainer.new()
+    mirror_frame.name = "RearMirrorFrame"
+    mirror_frame.position = Vector2(-390, 68)
+    mirror_frame.anchor_left = 1.0
+    mirror_frame.anchor_right = 1.0
+    mirror_frame.offset_left = -390
+    mirror_frame.offset_right = -14
+    mirror_frame.offset_top = 68
+    mirror_frame.offset_bottom = 220
+    mirror_frame.add_theme_stylebox_override("panel", _panel_style(Color("#090d12"), 1.0))
+    root.add_child(mirror_frame)
 
     var mirror_column := VBoxContainer.new()
     mirror_column.add_theme_constant_override("separation", 2)
-    frame.add_child(mirror_column)
+    mirror_frame.add_child(mirror_column)
     mirror_image = TextureRect.new()
     mirror_image.custom_minimum_size = Vector2(356, 126)
     mirror_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -221,16 +223,9 @@ func update_hud() -> void:
     else:
         warning_label.text = "SERVICE BAY: HOLD E WHILE STOPPED" if game.near_service_bay() else ""
     warning_label.visible = not warning_label.text.is_empty()
-    var mirror_camera_position: Vector3 = car.global_position + Vector3(0, 1.55, 0.35)
-    mirror_camera.global_position = mirror_camera_position
-    mirror_camera.global_rotation = car.global_rotation + Vector3(0, PI, 0)
-    if car.chase_view:
-        mirror_image.visible = false
-        for child in root.get_children():
-            if child.name == "RearMirrorFrame":
-                child.visible = false
-    else:
-        mirror_image.visible = true
+    mirror_camera.global_position = car.to_global(Vector3(0.0, 1.62, 0.25))
+    mirror_camera.global_rotation = car.global_rotation + Vector3(0.0, PI, 0.0)
+    mirror_frame.visible = not car.chase_view
 
 func show_result(title: String, detail: String) -> void:
     var panel := PanelContainer.new()
@@ -256,13 +251,26 @@ func show_result(title: String, detail: String) -> void:
     box.add_child(button)
 
 func save_screenshot() -> void:
-    var folder := "user://screenshots"
-    DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+    var save_directory: String
+    if Engine.is_editor_hint():
+        save_directory = ProjectSettings.globalize_path("user://screenshots")
+    else:
+        save_directory = OS.get_executable_path().get_base_dir()
+    var directory_error := DirAccess.make_dir_recursive_absolute(save_directory)
+    if directory_error != OK:
+        game.set_notice("SCREENSHOT FOLDER ERROR")
+        push_warning("Could not create screenshot directory: " + save_directory)
+        return
     var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace(" ", "_")
-    var image := get_viewport().get_texture().get_image()
-    var path := folder + "/HighwayDuel_" + stamp + ".png"
+    stamp += "_%03d" % (Time.get_ticks_msec() % 1000)
+    var image: Image = get_viewport().get_texture().get_image()
+    var path := save_directory.path_join("HighwayDuel_" + stamp + ".png")
     var result := image.save_png(path)
-    game.set_notice("SCREENSHOT SAVED" if result == OK else "SCREENSHOT FAILED")
+    if result == OK:
+        print("Screenshot saved: " + path)
+        game.set_notice("SCREENSHOT SAVED BESIDE EXE" if not Engine.is_editor_hint() else "SCREENSHOT SAVED")
+    else:
+        game.set_notice("SCREENSHOT FAILED: " + error_string(result))
 
 func _panel_style(color: Color, alpha: float) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
