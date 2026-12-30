@@ -176,7 +176,7 @@ func _physics_process(delta: float) -> void:
 
     var steer_limit := 0.52 / (1.0 + speed_mps * 0.016)
     steering_angle = steer_input * steer_limit * (1.0 - damage * 0.002)
-    var desired_lateral := -steering_angle * speed_mps * 1.45
+    var desired_lateral := steering_angle * speed_mps * 1.45
     var cornering := 7.5 * surface * (0.58 if handbrake else 1.0)
     lateral_speed = move_toward(lateral_speed, desired_lateral, cornering * delta)
     lateral_speed *= exp(-0.22 * delta if handbrake else -0.12 * delta)
