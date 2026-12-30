@@ -134,8 +134,9 @@ func _build_car_model() -> void:
     wheel_hub.rotation_degrees.x = 90
     add_child(wheel_hub)
     for spoke_angle in [0.0, 120.0, 240.0]:
-        var spoke := _add_box(self, "SteeringWheelSpoke", Vector3(0.035, 0.21, 0.035), Vector3(0.0, 1.06, 0.18), dark)
-        spoke.position = wheel.position + Vector3(0.0, 0.11, 0.0)
+        var spoke_radians: float = deg_to_rad(spoke_angle)
+        var spoke := _add_box(self, "SteeringWheelSpoke", Vector3(0.035, 0.21, 0.035), wheel.position, dark)
+        spoke.position = wheel.position + Vector3(-sin(spoke_radians) * 0.095, cos(spoke_radians) * 0.095, 0.0)
         spoke.rotation_degrees.z = spoke_angle
     for side in [-1.0, 1.0]:
         _add_box(self, "A_Pillar", Vector3(0.09, 0.95, 0.10), Vector3(side * 0.94, 1.82, 0.78), dark)
